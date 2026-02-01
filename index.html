@@ -1,0 +1,2261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home Maintenance Tracker</title>
+    
+    <!-- PWA Meta Tags -->
+    <meta name="description" content="Track home appliances, set maintenance reminders, and manage multiple properties">
+    <meta name="theme-color" content="#667eea">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Maintenance">
+    <link rel="manifest" href="manifest.json">
+    
+    <!-- Favicon -->
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='0.9em' font-size='90'%3E🏠%3C/text%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' fill='%23667eea'/%3E%3Ctext x='90' y='135' font-size='100' text-anchor='middle' fill='white'%3E🏠%3C/text%3E%3C/svg%3E">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            padding-bottom: 80px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        h1 {
+            color: #667eea;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            background: #f8f9ff;
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .add-item-section {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .items-list {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .filter-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filter-tab {
+            padding: 8px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 20px;
+            background: white;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .filter-tab.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .item-card {
+            background: #f8f9ff;
+            border-radius: 15px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-left: 5px solid #667eea;
+        }
+
+        .item-card.warning {
+            border-left-color: #ff9800;
+            background: #fff8f0;
+        }
+
+        .item-card.urgent {
+            border-left-color: #f44336;
+            background: #fff5f5;
+        }
+
+        .item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 10px;
+        }
+
+        .item-name {
+            font-weight: 600;
+            font-size: 16px;
+            color: #333;
+        }
+
+        .item-category {
+            font-size: 12px;
+            color: #666;
+            margin-top: 3px;
+        }
+
+        .delete-btn {
+            background: #f44336;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .item-details {
+            font-size: 14px;
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-top: 8px;
+        }
+
+        .status-good {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .status-warning {
+            background: #fff3e0;
+            color: #f57c00;
+        }
+
+        .status-urgent {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+
+        .preset-lifespans {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .preset-btn {
+            padding: 8px;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            background: white;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.2s;
+        }
+
+        .preset-btn:hover {
+            background: #f0f0f0;
+            border-color: #667eea;
+        }
+
+        .notification-banner {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .notification-banner button {
+            background: white;
+            color: #667eea;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .notification-settings {
+            background: #f8f9ff;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+            font-size: 14px;
+        }
+
+        .notification-settings label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+            font-weight: normal;
+        }
+
+        .notification-settings input[type="checkbox"] {
+            width: auto;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            overflow-y: auto;
+        }
+
+        .modal-content {
+            background: white;
+            max-width: 600px;
+            margin: 20px auto;
+            border-radius: 20px;
+            padding: 25px;
+            position: relative;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .close-btn {
+            background: #f0f0f0;
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 20px;
+        }
+
+        .property-card {
+            background: #f8f9ff;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .property-info h3 {
+            margin: 0;
+            color: #333;
+            font-size: 16px;
+        }
+
+        .property-info p {
+            margin: 5px 0 0 0;
+            color: #666;
+            font-size: 13px;
+        }
+
+        .btn-small {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .btn-edit {
+            background: #667eea;
+            color: white;
+            margin-right: 5px;
+        }
+
+        .btn-delete {
+            background: #f44336;
+            color: white;
+        }
+
+        .contact-methods {
+            background: #f8f9ff;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+        }
+
+        .contact-methods h4 {
+            margin: 0 0 10px 0;
+            font-size: 14px;
+            color: #333;
+        }
+
+        .contact-input-group {
+            margin-bottom: 10px;
+        }
+
+        .contact-input-group input[type="email"],
+        .contact-input-group input[type="tel"] {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .info-box {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-size: 13px;
+            color: #856404;
+        }
+
+        .quick-add-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .item-category-section {
+            margin-bottom: 20px;
+        }
+
+        .category-title {
+            font-weight: 600;
+            color: #667eea;
+            margin-bottom: 10px;
+            padding-bottom: 5px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .quick-add-item {
+            background: #f8f9ff;
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 2px solid transparent;
+        }
+
+        .quick-add-item:hover {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+            transform: translateY(-2px);
+        }
+
+        .quick-add-item.selected {
+            background: #667eea;
+            color: white;
+            border-color: #5568d3;
+        }
+
+        .item-title {
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 3px;
+        }
+
+        .item-lifespan {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        .item-notes {
+            font-size: 11px;
+            margin-top: 5px;
+            opacity: 0.7;
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+
+        .custom-item-form {
+            background: #f8f9ff;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+        }
+
+        .selected-items-summary {
+            background: #e8f5e9;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+        }
+
+        .report-section {
+            margin: 20px 0;
+        }
+
+        .report-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .report-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .report-stat-card {
+            background: #f8f9ff;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .report-stat-number {
+            font-size: 32px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .report-stat-label {
+            font-size: 13px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .report-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: white;
+        }
+
+        .report-table th {
+            background: #667eea;
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        .report-table td {
+            padding: 12px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .report-table tr:hover {
+            background: #f8f9ff;
+        }
+
+        .print-btn {
+            background: #667eea;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-top: 15px;
+        }
+
+        @media print {
+            .modal, .btn, button, .filter-tabs, .add-item-section {
+                display: none !important;
+            }
+            .report-section {
+                page-break-inside: avoid;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stats {
+                grid-template-columns: 1fr;
+            }
+            
+            .modal-content {
+                margin: 10px;
+                padding: 20px;
+            }
+
+            .quick-add-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .report-stats {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="notificationBanner" class="notification-banner" style="display: none;">
+            <div>🔔 Enable notifications to get replacement reminders</div>
+            <button onclick="requestNotificationPermission()">Enable Notifications</button>
+        </div>
+
+        <div class="header">
+            <h1>🏠 Home Maintenance Tracker</h1>
+            <p class="subtitle">Track appliances across multiple properties</p>
+            
+            <div class="property-selector" style="margin: 15px 0;">
+                <select id="propertySelect" onchange="switchProperty()" style="width: 100%; padding: 10px; border-radius: 8px; border: 2px solid #e0e0e0; font-size: 14px;">
+                    <option value="">Select Property</option>
+                </select>
+                <button onclick="openPropertyManager()" style="width: 100%; margin-top: 10px; padding: 10px; background: #667eea; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600;">⚙️ Manage Properties</button>
+            </div>
+
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="stat-number" id="totalItems">0</div>
+                    <div class="stat-label">Total Items</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="urgentItems">0</div>
+                    <div class="stat-label">Need Attention</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="add-item-section">
+            <h2 class="section-title">➕ Add New Item</h2>
+            
+            <button onclick="openQuickAdd()" class="btn" style="background: #4caf50; margin-bottom: 15px;">
+                ⚡ Quick Add from Common Items
+            </button>
+
+            <form id="addItemForm">
+                <div class="form-group">
+                    <label for="itemName">Item Name</label>
+                    <input type="text" id="itemName" placeholder="e.g., Fire Alarm, Water Heater" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="category">Category</label>
+                    <select id="category" required>
+                        <option value="">Select category</option>
+                        <option value="Safety">Safety (Fire Alarm, CO Detector)</option>
+                        <option value="HVAC">HVAC (AC, Furnace, Filters)</option>
+                        <option value="Appliances">Appliances (Washer, Dryer, Fridge)</option>
+                        <option value="Water">Water (Heater, Softener, Filter)</option>
+                        <option value="Electrical">Electrical (Batteries, Surge Protectors)</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="lastReplaced">Last Replaced/Installed Date</label>
+                    <input type="date" id="lastReplaced" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="lifespan">Expected Lifespan</label>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                        <div>
+                            <input type="number" id="lifespanYears" placeholder="Years" min="0" step="1" style="width: 100%;">
+                            <small style="color: #666; font-size: 12px;">Years</small>
+                        </div>
+                        <div>
+                            <input type="number" id="lifespanMonths" placeholder="Months" min="0" max="11" step="1" style="width: 100%;">
+                            <small style="color: #666; font-size: 12px;">Months (0-11)</small>
+                        </div>
+                    </div>
+                    <div class="preset-lifespans">
+                        <button type="button" class="preset-btn" onclick="setLifespan(0, 3)">3 months</button>
+                        <button type="button" class="preset-btn" onclick="setLifespan(0, 6)">6 months</button>
+                        <button type="button" class="preset-btn" onclick="setLifespan(5, 0)">5 years</button>
+                        <button type="button" class="preset-btn" onclick="setLifespan(10, 0)">10 years</button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="inspectionInterval">Inspection/Maintenance Interval (Optional)</label>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                        <div>
+                            <input type="number" id="inspectionYears" placeholder="Years" min="0" step="1" style="width: 100%;">
+                            <small style="color: #666; font-size: 12px;">Years</small>
+                        </div>
+                        <div>
+                            <input type="number" id="inspectionMonths" placeholder="Months" min="0" max="11" step="1" style="width: 100%;">
+                            <small style="color: #666; font-size: 12px;">Months (0-11)</small>
+                        </div>
+                    </div>
+                    <small style="color: #666; display: block; margin-top: 5px;">
+                        Set regular inspection schedule (e.g., Fire extinguisher: 1 year)
+                    </small>
+                </div>
+
+                <div class="form-group">
+                    <label for="itemNotes">Notes (Optional)</label>
+                    <textarea id="itemNotes" rows="3" placeholder="Brand, model, warranty info, special instructions..." style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 10px; font-size: 14px; font-family: inherit; resize: vertical;"></textarea>
+                </div>
+
+                <div class="notification-settings">
+                    <strong>📬 Notification Settings</strong>
+                    <label>
+                        <input type="checkbox" id="notifyAt90" checked>
+                        Alert when 90% lifespan used (urgent)
+                    </label>
+                    <label>
+                        <input type="checkbox" id="notifyAt75" checked>
+                        Alert when 75% lifespan used (warning)
+                    </label>
+                    <label>
+                        <input type="checkbox" id="notifyAt50">
+                        Alert when 50% lifespan used
+                    </label>
+                </div>
+
+                <button type="submit" class="btn btn-primary">Add Item</button>
+            </form>
+        </div>
+
+        <div class="items-list">
+            <h2 class="section-title">📋 Your Items</h2>
+            
+            <button onclick="generateReport()" class="btn" style="background: #ff9800; margin-bottom: 15px;">
+                📊 Generate Maintenance Report
+            </button>
+
+            <div class="filter-tabs">
+                <button class="filter-tab active" onclick="filterItems('all')">All</button>
+                <button class="filter-tab" onclick="filterItems('urgent')">Urgent</button>
+                <button class="filter-tab" onclick="filterItems('warning')">Warning</button>
+                <button class="filter-tab" onclick="filterItems('good')">Good</button>
+            </div>
+            <div id="itemsList"></div>
+        </div>
+    </div>
+
+    <!-- Property Manager Modal -->
+    <div id="propertyModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 style="margin: 0;">🏘️ Property Manager</h2>
+                <button class="close-btn" onclick="closePropertyManager()">×</button>
+            </div>
+
+            <div id="propertyForm">
+                <div class="form-group">
+                    <label for="propertyName">Property Name</label>
+                    <input type="text" id="propertyName" placeholder="e.g., Main House, Rental Unit A">
+                </div>
+
+                <div class="form-group">
+                    <label for="propertyAddress">Address (Optional)</label>
+                    <input type="text" id="propertyAddress" placeholder="123 Main St, City, State">
+                </div>
+
+                <div class="contact-methods">
+                    <h4>📧 Notification Contacts</h4>
+                    <p style="font-size: 12px; color: #666; margin-bottom: 10px;">Add email or phone to receive maintenance alerts</p>
+                    
+                    <div class="contact-input-group">
+                        <label for="propertyEmail" style="font-size: 13px;">Email Address</label>
+                        <input type="email" id="propertyEmail" placeholder="your@email.com">
+                    </div>
+
+                    <div class="contact-input-group">
+                        <label for="propertyPhone" style="font-size: 13px;">Phone Number (SMS)</label>
+                        <input type="tel" id="propertyPhone" placeholder="+1 (555) 123-4567">
+                    </div>
+                </div>
+
+                <div class="info-box">
+                    ℹ️ <strong>Note:</strong> Email and SMS notifications require a backend service. Currently, you'll receive browser notifications. Contact information is saved for future integration.
+                </div>
+
+                <button onclick="saveProperty()" class="btn btn-primary" style="margin-top: 15px;">
+                    <span id="savePropertyBtnText">Add Property</span>
+                </button>
+            </div>
+
+            <div id="propertiesList" style="margin-top: 25px;">
+                <h3 style="font-size: 16px; margin-bottom: 15px;">Your Properties</h3>
+                <div id="propertiesContainer"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Add Items Modal -->
+    <div id="quickAddModal" class="modal">
+        <div class="modal-content" style="max-width: 900px;">
+            <div class="modal-header">
+                <h2 style="margin: 0;">⚡ Quick Add Common Items</h2>
+                <button class="close-btn" onclick="closeQuickAdd()">×</button>
+            </div>
+
+            <input type="text" id="itemSearch" class="search-box" placeholder="🔍 Search items..." onkeyup="filterQuickAddItems()">
+
+            <div style="background: #f8f9ff; padding: 15px; border-radius: 10px; margin-bottom: 15px;">
+                <label style="display: block; margin-bottom: 5px; font-weight: 600; color: #333;">📅 Installation Date for Selected Items</label>
+                <input type="date" id="quickAddInstallDate" style="width: 100%; padding: 10px; border: 2px solid #e0e0e0; border-radius: 8px;">
+                <p style="font-size: 12px; color: #666; margin-top: 5px;">This date will apply to all items you select (default: today)</p>
+            </div>
+
+            <div id="selectedItemsSummary" style="display: none;" class="selected-items-summary">
+                <strong>Selected Items (<span id="selectedCount">0</span>):</strong>
+                <div id="selectedItemsList" style="margin-top: 10px;"></div>
+            </div>
+
+            <div id="quickAddItemsContainer" style="max-height: 500px; overflow-y: auto;"></div>
+
+            <div class="custom-item-form">
+                <h3 style="font-size: 14px; margin-bottom: 10px;">➕ Add Custom Item</h3>
+                <div style="display: grid; gap: 10px;">
+                    <input type="text" id="customItemName" placeholder="Item name" style="padding: 10px; border: 2px solid #e0e0e0; border-radius: 8px;">
+                    
+                    <select id="customItemCategory" style="padding: 10px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 14px;">
+                        <option value="">Select category</option>
+                        <option value="Safety">Safety</option>
+                        <option value="HVAC">HVAC</option>
+                        <option value="Appliances">Appliances</option>
+                        <option value="Water">Water</option>
+                        <option value="Electrical">Electrical</option>
+                        <option value="Exterior">Exterior</option>
+                        <option value="Interior">Interior</option>
+                        <option value="Outdoor Equipment">Outdoor Equipment</option>
+                        <option value="Other">Other</option>
+                    </select>
+                    
+                    <input type="number" id="customItemLifespan" placeholder="Lifespan (years)" step="0.5" min="0.1" style="padding: 10px; border: 2px solid #e0e0e0; border-radius: 8px;">
+                    
+                    <input type="date" id="customItemDate" style="padding: 10px; border: 2px solid #e0e0e0; border-radius: 8px;">
+                </div>
+                <button onclick="addCustomItemToSelection()" class="btn" style="background: #667eea; margin-top: 10px; padding: 10px;">
+                    Add Custom Item
+                </button>
+            </div>
+
+            <button onclick="addSelectedItems()" class="btn btn-primary" style="margin-top: 20px;">
+                Add Selected Items to Property
+            </button>
+        </div>
+    </div>
+
+    <!-- Report Modal -->
+    <div id="reportModal" class="modal">
+        <div class="modal-content" style="max-width: 1200px;">
+            <div class="modal-header">
+                <h2 style="margin: 0;">📊 Maintenance Report</h2>
+                <button class="close-btn" onclick="closeReport()">×</button>
+            </div>
+
+            <div id="reportContent"></div>
+
+            <div style="text-align: center; margin-top: 20px;">
+                <button onclick="window.print()" class="print-btn">🖨️ Print Report</button>
+                <button onclick="exportReportCSV()" class="print-btn" style="background: #4caf50; margin-left: 10px;">📥 Export CSV</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Item Modal -->
+    <div id="editItemModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 style="margin: 0;">✏️ Edit Item</h2>
+                <button class="close-btn" onclick="closeEditItem()">×</button>
+            </div>
+
+            <form id="editItemForm" onsubmit="saveEditedItem(event)">
+                <div class="form-group">
+                    <label for="editItemName">Item Name</label>
+                    <input type="text" id="editItemName" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="editCategory">Category</label>
+                    <select id="editCategory" required>
+                        <option value="">Select category</option>
+                        <option value="Safety">Safety (Fire Alarm, CO Detector)</option>
+                        <option value="HVAC">HVAC (AC, Furnace, Filters)</option>
+                        <option value="Appliances">Appliances (Washer, Dryer, Fridge)</option>
+                        <option value="Water">Water (Heater, Softener, Filter)</option>
+                        <option value="Electrical">Electrical (Batteries, Surge Protectors)</option>
+                        <option value="Exterior">Exterior (Roof, Gutters, Siding)</option>
+                        <option value="Interior">Interior (Carpet, Paint, Fixtures)</option>
+                        <option value="Outdoor Equipment">Outdoor Equipment (Mower, Blower)</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="editLastReplaced">Last Replaced/Installed Date</label>
+                    <input type="date" id="editLastReplaced" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="editLifespan">Expected Lifespan</label>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                        <div>
+                            <input type="number" id="editLifespanYears" placeholder="Years" min="0" step="1" style="width: 100%;">
+                            <small style="color: #666; font-size: 12px;">Years</small>
+                        </div>
+                        <div>
+                            <input type="number" id="editLifespanMonths" placeholder="Months" min="0" max="11" step="1" style="width: 100%;">
+                            <small style="color: #666; font-size: 12px;">Months (0-11)</small>
+                        </div>
+                    </div>
+                    <div class="preset-lifespans">
+                        <button type="button" class="preset-btn" onclick="setEditLifespan(0, 3)">3 months</button>
+                        <button type="button" class="preset-btn" onclick="setEditLifespan(0, 6)">6 months</button>
+                        <button type="button" class="preset-btn" onclick="setEditLifespan(5, 0)">5 years</button>
+                        <button type="button" class="preset-btn" onclick="setEditLifespan(10, 0)">10 years</button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="editInspectionInterval">Inspection/Maintenance Interval (Optional)</label>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                        <div>
+                            <input type="number" id="editInspectionYears" placeholder="Years" min="0" step="1" style="width: 100%;">
+                            <small style="color: #666; font-size: 12px;">Years</small>
+                        </div>
+                        <div>
+                            <input type="number" id="editInspectionMonths" placeholder="Months" min="0" max="11" step="1" style="width: 100%;">
+                            <small style="color: #666; font-size: 12px;">Months (0-11)</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="editLastInspection">Last Inspection Date (if applicable)</label>
+                    <input type="date" id="editLastInspection">
+                    <small style="color: #666; display: block; margin-top: 5px;">
+                        Leave blank if never inspected or same as installation date
+                    </small>
+                </div>
+
+                <div class="form-group">
+                    <label for="editItemNotes">Notes</label>
+                    <textarea id="editItemNotes" rows="3" placeholder="Brand, model, warranty info, special instructions..." style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 10px; font-size: 14px; font-family: inherit; resize: vertical;"></textarea>
+                </div>
+
+                <input type="hidden" id="editItemId">
+
+                <button type="submit" class="btn btn-primary">Save Changes</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let items = JSON.parse(localStorage.getItem('maintenanceItems')) || [];
+        let properties = JSON.parse(localStorage.getItem('properties')) || [];
+        let currentPropertyId = localStorage.getItem('currentPropertyId') || null;
+        let editingPropertyId = null;
+        let currentFilter = 'all';
+        let notificationSettings = JSON.parse(localStorage.getItem('notificationSettings')) || {
+            enabled: false,
+            at90: true,
+            at75: true,
+            at50: false
+        };
+
+        // Comprehensive household items database with lifespan suggestions
+        const householdItemsDatabase = {
+            'Safety': [
+                { name: 'Smoke Detector', lifespan: 10, notes: 'Replace batteries annually' },
+                { name: 'Carbon Monoxide Detector', lifespan: 7, notes: 'Test monthly' },
+                { name: 'Fire Extinguisher', lifespan: 12, notes: 'Inspect annually' },
+                { name: 'Smoke Detector Batteries', lifespan: 1, notes: 'Replace annually' },
+                { name: 'Emergency Ladder', lifespan: 15, notes: 'Inspect annually' },
+                { name: 'First Aid Kit Supplies', lifespan: 3, notes: 'Check expiration dates' }
+            ],
+            'HVAC': [
+                { name: 'Air Filter (1-inch)', lifespan: 0.25, notes: 'Every 3 months' },
+                { name: 'Air Filter (4-inch)', lifespan: 0.5, notes: 'Every 6 months' },
+                { name: 'Central AC Unit', lifespan: 15, notes: 'Annual maintenance recommended' },
+                { name: 'Furnace', lifespan: 20, notes: 'Annual inspection required' },
+                { name: 'Heat Pump', lifespan: 15, notes: 'Service every 2 years' },
+                { name: 'Thermostat', lifespan: 10, notes: 'Upgrade to smart thermostat' },
+                { name: 'Humidifier Filter', lifespan: 1, notes: 'Replace annually' },
+                { name: 'Dehumidifier', lifespan: 8, notes: 'Clean filter monthly' },
+                { name: 'Ductwork Cleaning', lifespan: 5, notes: 'Professional cleaning' },
+                { name: 'Window AC Unit', lifespan: 10, notes: 'Clean filter monthly' }
+            ],
+            'Appliances': [
+                { name: 'Refrigerator', lifespan: 13, notes: 'Clean coils annually' },
+                { name: 'Dishwasher', lifespan: 10, notes: 'Clean filter monthly' },
+                { name: 'Washing Machine', lifespan: 11, notes: 'Check hoses annually' },
+                { name: 'Dryer', lifespan: 13, notes: 'Clean vent quarterly' },
+                { name: 'Microwave', lifespan: 9, notes: 'Standard replacement cycle' },
+                { name: 'Range/Oven', lifespan: 15, notes: 'Gas or electric' },
+                { name: 'Garbage Disposal', lifespan: 12, notes: 'Run ice cubes monthly' },
+                { name: 'Range Hood', lifespan: 14, notes: 'Clean filter quarterly' },
+                { name: 'Water Heater (Tank)', lifespan: 10, notes: 'Flush annually' },
+                { name: 'Water Heater (Tankless)', lifespan: 20, notes: 'Descale annually' },
+                { name: 'Freezer', lifespan: 12, notes: 'Defrost as needed' },
+                { name: 'Trash Compactor', lifespan: 6, notes: 'Clean regularly' }
+            ],
+            'Water': [
+                { name: 'Water Softener', lifespan: 15, notes: 'Add salt regularly' },
+                { name: 'Water Filter (Whole House)', lifespan: 1, notes: 'Replace annually' },
+                { name: 'Refrigerator Water Filter', lifespan: 0.5, notes: 'Every 6 months' },
+                { name: 'Under-Sink Water Filter', lifespan: 0.5, notes: 'Every 6 months' },
+                { name: 'Reverse Osmosis System', lifespan: 2, notes: 'Membrane every 2-3 years' },
+                { name: 'Sump Pump', lifespan: 10, notes: 'Test quarterly' },
+                { name: 'Well Pump', lifespan: 15, notes: 'Professional inspection' },
+                { name: 'Water Heater Anode Rod', lifespan: 5, notes: 'Prevents corrosion' },
+                { name: 'Washing Machine Hoses', lifespan: 5, notes: 'Burst prevention' },
+                { name: 'Toilet Flapper', lifespan: 5, notes: 'Prevents leaks' },
+                { name: 'Faucet Aerators', lifespan: 3, notes: 'Clean or replace' },
+                { name: 'Shower Head', lifespan: 8, notes: 'Clean mineral deposits' }
+            ],
+            'Electrical': [
+                { name: 'GFCI Outlet', lifespan: 15, notes: 'Test monthly' },
+                { name: 'Surge Protector', lifespan: 3, notes: 'After any surge event' },
+                { name: 'LED Light Bulbs', lifespan: 10, notes: '50,000 hour lifespan' },
+                { name: 'CFL Bulbs', lifespan: 8, notes: 'Contain mercury - dispose properly' },
+                { name: 'Ceiling Fan', lifespan: 10, notes: 'Clean blades quarterly' },
+                { name: 'Doorbell', lifespan: 10, notes: 'Battery or wired' },
+                { name: 'Electric Panel', lifespan: 40, notes: 'Professional inspection' },
+                { name: 'Generator', lifespan: 15, notes: 'Run monthly' },
+                { name: 'Battery Backup (UPS)', lifespan: 5, notes: 'Test regularly' }
+            ],
+            'Exterior': [
+                { name: 'Roof (Asphalt Shingles)', lifespan: 20, notes: 'Inspect after storms' },
+                { name: 'Roof (Metal)', lifespan: 50, notes: 'Long-lasting option' },
+                { name: 'Gutters', lifespan: 20, notes: 'Clean twice yearly' },
+                { name: 'Siding (Vinyl)', lifespan: 25, notes: 'Wash annually' },
+                { name: 'Paint (Exterior)', lifespan: 7, notes: 'Varies by climate' },
+                { name: 'Deck Stain/Seal', lifespan: 2, notes: 'Reapply every 2-3 years' },
+                { name: 'Garage Door', lifespan: 20, notes: 'Lubricate annually' },
+                { name: 'Garage Door Opener', lifespan: 12, notes: 'Test safety features' },
+                { name: 'Windows', lifespan: 20, notes: 'Check seals annually' },
+                { name: 'Doors (Exterior)', lifespan: 30, notes: 'Weather-strip as needed' },
+                { name: 'Driveway Seal', lifespan: 3, notes: 'Reseal every 3 years' },
+                { name: 'Fence (Wood)', lifespan: 15, notes: 'Stain every 3-5 years' },
+                { name: 'Outdoor Lighting', lifespan: 7, notes: 'LED recommended' }
+            ],
+            'Interior': [
+                { name: 'Carpet', lifespan: 10, notes: 'Professional cleaning annually' },
+                { name: 'Hardwood Floor Refinish', lifespan: 10, notes: 'Can last 100+ years with care' },
+                { name: 'Tile Grout Resealing', lifespan: 2, notes: 'Prevents water damage' },
+                { name: 'Paint (Interior)', lifespan: 5, notes: 'High-traffic areas' },
+                { name: 'Caulk (Bathroom)', lifespan: 5, notes: 'Prevents mold' },
+                { name: 'Toilet', lifespan: 20, notes: 'Modern low-flow options' },
+                { name: 'Bathroom Fan', lifespan: 10, notes: 'Clean regularly' },
+                { name: 'Kitchen Faucet', lifespan: 15, notes: 'Quality matters' },
+                { name: 'Bathroom Faucet', lifespan: 15, notes: 'Check for leaks' },
+                { name: 'Cabinet Hardware', lifespan: 20, notes: 'Easy upgrade' },
+                { name: 'Door Locks', lifespan: 7, notes: 'Lubricate annually' },
+                { name: 'Closet Shelving', lifespan: 25, notes: 'Wire or wood' }
+            ],
+            'Outdoor Equipment': [
+                { name: 'Lawn Mower', lifespan: 8, notes: 'Change oil annually' },
+                { name: 'String Trimmer', lifespan: 5, notes: 'Replace line as needed' },
+                { name: 'Leaf Blower', lifespan: 6, notes: 'Clean air filter' },
+                { name: 'Pressure Washer', lifespan: 10, notes: 'Winterize in cold climates' },
+                { name: 'Snow Blower', lifespan: 15, notes: 'Service before season' },
+                { name: 'Garden Hose', lifespan: 5, notes: 'Store indoors in winter' },
+                { name: 'Sprinkler System', lifespan: 20, notes: 'Winterize annually' },
+                { name: 'Pool Filter', lifespan: 5, notes: 'Backwash regularly' },
+                { name: 'Pool Pump', lifespan: 8, notes: 'Run daily during season' }
+            ],
+            'Other': [
+                { name: 'Mattress', lifespan: 8, notes: 'Rotate quarterly' },
+                { name: 'Pillows', lifespan: 2, notes: 'Replace when flat' },
+                { name: 'Vacuum Cleaner', lifespan: 8, notes: 'Empty/change bags regularly' },
+                { name: 'Air Purifier Filter', lifespan: 1, notes: 'Replace annually' },
+                { name: 'Kitchen Sponges', lifespan: 0.08, notes: 'Replace monthly' },
+                { name: 'Toothbrush', lifespan: 0.25, notes: 'Every 3 months' },
+                { name: 'Smoke/CO Combo Unit', lifespan: 10, notes: 'Dual protection' },
+                { name: 'Radon Detector', lifespan: 5, notes: 'Test every 2 years' }
+            ]
+        };
+
+        // Initialize properties with a default if none exist
+        if (properties.length === 0) {
+            const defaultProperty = {
+                id: Date.now(),
+                name: 'My Home',
+                address: '',
+                email: '',
+                phone: '',
+                createdAt: new Date().toISOString()
+            };
+            properties.push(defaultProperty);
+            currentPropertyId = defaultProperty.id;
+            localStorage.setItem('properties', JSON.stringify(properties));
+            localStorage.setItem('currentPropertyId', currentPropertyId);
+        } else if (!currentPropertyId) {
+            currentPropertyId = properties[0].id;
+            localStorage.setItem('currentPropertyId', currentPropertyId);
+        }
+
+        // Check notification permission on load
+        window.addEventListener('load', () => {
+            loadPropertySelector();
+            checkNotificationPermission();
+            checkForNotifications();
+            // Check daily for notifications
+            setInterval(checkForNotifications, 24 * 60 * 60 * 1000); // Check every 24 hours
+        });
+
+        function loadPropertySelector() {
+            const select = document.getElementById('propertySelect');
+            select.innerHTML = '<option value="">Select Property</option>';
+            
+            properties.forEach(prop => {
+                const option = document.createElement('option');
+                option.value = prop.id;
+                option.textContent = prop.name + (prop.address ? ` - ${prop.address}` : '');
+                if (prop.id == currentPropertyId) {
+                    option.selected = true;
+                }
+                select.appendChild(option);
+            });
+        }
+
+        function switchProperty() {
+            const select = document.getElementById('propertySelect');
+            currentPropertyId = select.value ? parseInt(select.value) : null;
+            
+            if (currentPropertyId) {
+                localStorage.setItem('currentPropertyId', currentPropertyId);
+                items = JSON.parse(localStorage.getItem('maintenanceItems')) || [];
+                renderItems();
+                updateStats();
+            }
+        }
+
+        function openPropertyManager() {
+            document.getElementById('propertyModal').style.display = 'block';
+            renderPropertiesList();
+            clearPropertyForm();
+        }
+
+        function closePropertyManager() {
+            document.getElementById('propertyModal').style.display = 'none';
+            clearPropertyForm();
+        }
+
+        function clearPropertyForm() {
+            document.getElementById('propertyName').value = '';
+            document.getElementById('propertyAddress').value = '';
+            document.getElementById('propertyEmail').value = '';
+            document.getElementById('propertyPhone').value = '';
+            document.getElementById('savePropertyBtnText').textContent = 'Add Property';
+            editingPropertyId = null;
+        }
+
+        function saveProperty() {
+            const name = document.getElementById('propertyName').value.trim();
+            
+            if (!name) {
+                alert('Please enter a property name');
+                return;
+            }
+
+            const propertyData = {
+                name: name,
+                address: document.getElementById('propertyAddress').value.trim(),
+                email: document.getElementById('propertyEmail').value.trim(),
+                phone: document.getElementById('propertyPhone').value.trim()
+            };
+
+            if (editingPropertyId) {
+                // Update existing property
+                const index = properties.findIndex(p => p.id === editingPropertyId);
+                if (index !== -1) {
+                    properties[index] = {
+                        ...properties[index],
+                        ...propertyData,
+                        updatedAt: new Date().toISOString()
+                    };
+                }
+            } else {
+                // Add new property
+                const newProperty = {
+                    id: Date.now(),
+                    ...propertyData,
+                    createdAt: new Date().toISOString()
+                };
+                properties.push(newProperty);
+                
+                // Switch to new property if it's the first one
+                if (properties.length === 1) {
+                    currentPropertyId = newProperty.id;
+                    localStorage.setItem('currentPropertyId', currentPropertyId);
+                }
+            }
+
+            localStorage.setItem('properties', JSON.stringify(properties));
+            loadPropertySelector();
+            renderPropertiesList();
+            clearPropertyForm();
+        }
+
+        function editProperty(id) {
+            const property = properties.find(p => p.id === id);
+            if (!property) return;
+
+            document.getElementById('propertyName').value = property.name;
+            document.getElementById('propertyAddress').value = property.address || '';
+            document.getElementById('propertyEmail').value = property.email || '';
+            document.getElementById('propertyPhone').value = property.phone || '';
+            document.getElementById('savePropertyBtnText').textContent = 'Update Property';
+            editingPropertyId = id;
+
+            // Scroll to form
+            document.getElementById('propertyForm').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function deleteProperty(id) {
+            if (properties.length === 1) {
+                alert('You must have at least one property');
+                return;
+            }
+
+            if (!confirm('Delete this property and all its items?')) {
+                return;
+            }
+
+            // Delete all items for this property
+            const allItems = JSON.parse(localStorage.getItem('maintenanceItems')) || [];
+            const filteredItems = allItems.filter(item => item.propertyId !== id);
+            localStorage.setItem('maintenanceItems', JSON.stringify(filteredItems));
+
+            // Delete property
+            properties = properties.filter(p => p.id !== id);
+            localStorage.setItem('properties', JSON.stringify(properties));
+
+            // Switch to another property if current was deleted
+            if (currentPropertyId === id) {
+                currentPropertyId = properties[0].id;
+                localStorage.setItem('currentPropertyId', currentPropertyId);
+                items = filteredItems.filter(item => item.propertyId === currentPropertyId);
+            }
+
+            loadPropertySelector();
+            renderPropertiesList();
+            renderItems();
+            updateStats();
+        }
+
+        function renderPropertiesList() {
+            const container = document.getElementById('propertiesContainer');
+            
+            if (properties.length === 0) {
+                container.innerHTML = '<p style="color: #999; text-align: center;">No properties yet</p>';
+                return;
+            }
+
+            container.innerHTML = properties.map(prop => {
+                const itemCount = (JSON.parse(localStorage.getItem('maintenanceItems')) || [])
+                    .filter(item => item.propertyId === prop.id).length;
+                
+                return `
+                    <div class="property-card">
+                        <div class="property-info">
+                            <h3>${prop.name}</h3>
+                            <p>${prop.address || 'No address'}</p>
+                            <p style="font-size: 12px;">
+                                ${prop.email ? '📧 ' + prop.email : ''} 
+                                ${prop.phone ? '📱 ' + prop.phone : ''}
+                            </p>
+                            <p style="font-size: 12px; color: #667eea; margin-top: 5px;">${itemCount} items tracked</p>
+                        </div>
+                        <div>
+                            <button class="btn-small btn-edit" onclick="editProperty(${prop.id})">Edit</button>
+                            <button class="btn-small btn-delete" onclick="deleteProperty(${prop.id})">Delete</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function checkNotificationPermission() {
+            if (!("Notification" in window)) {
+                return;
+            }
+
+            if (Notification.permission === "default") {
+                document.getElementById('notificationBanner').style.display = 'block';
+            } else if (Notification.permission === "granted") {
+                notificationSettings.enabled = true;
+                localStorage.setItem('notificationSettings', JSON.stringify(notificationSettings));
+            }
+        }
+
+        async function requestNotificationPermission() {
+            if (!("Notification" in window)) {
+                alert("This browser doesn't support notifications");
+                return;
+            }
+
+            const permission = await Notification.requestPermission();
+            
+            if (permission === "granted") {
+                notificationSettings.enabled = true;
+                localStorage.setItem('notificationSettings', JSON.stringify(notificationSettings));
+                document.getElementById('notificationBanner').style.display = 'none';
+                
+                // Send a test notification
+                new Notification("🏠 Notifications Enabled!", {
+                    body: "You'll now receive reminders for appliance replacements",
+                    icon: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>🏠</text></svg>"
+                });
+            }
+        }
+
+        function checkForNotifications() {
+            if (!notificationSettings.enabled || Notification.permission !== "granted") {
+                return;
+            }
+
+            const today = new Date();
+            const lastCheck = localStorage.getItem('lastNotificationCheck');
+            const lastCheckDate = lastCheck ? new Date(lastCheck) : null;
+
+            // Only check once per day
+            if (lastCheckDate && today.toDateString() === lastCheckDate.toDateString()) {
+                return;
+            }
+
+            localStorage.setItem('lastNotificationCheck', today.toISOString());
+
+            // Check all items across all properties
+            const allItems = JSON.parse(localStorage.getItem('maintenanceItems')) || [];
+            
+            allItems.forEach(item => {
+                const property = properties.find(p => p.id === item.propertyId);
+                if (!property) return;
+
+                const statusInfo = calculateStatus(
+                    item.lastReplaced, 
+                    item.lifespan,
+                    item.inspectionInterval,
+                    item.lastInspection
+                );
+                
+                // Check replacement notifications
+                const notifiedKey = `notified_${item.id}_${statusInfo.percentUsed}`;
+                
+                // Check if we've already notified for this percentage
+                if (!localStorage.getItem(notifiedKey)) {
+                    let shouldNotify = false;
+                    let message = '';
+
+                    if (statusInfo.percentUsed >= 90 && notificationSettings.at90) {
+                        shouldNotify = true;
+                        message = `🚨 URGENT: ${item.name} at ${property.name} needs replacement soon! (${statusInfo.daysRemaining} days left)`;
+                    } else if (statusInfo.percentUsed >= 75 && statusInfo.percentUsed < 90 && notificationSettings.at75) {
+                        shouldNotify = true;
+                        message = `⚠️ WARNING: ${item.name} at ${property.name} should be replaced soon (${statusInfo.daysRemaining} days left)`;
+                    } else if (statusInfo.percentUsed >= 50 && statusInfo.percentUsed < 75 && notificationSettings.at50) {
+                        shouldNotify = true;
+                        message = `📋 REMINDER: ${item.name} at ${property.name} is at ${statusInfo.percentUsed}% of lifespan`;
+                    }
+
+                    if (shouldNotify) {
+                        // Browser notification
+                        new Notification("🏠 Home Maintenance Reminder", {
+                            body: message,
+                            icon: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>🏠</text></svg>",
+                            tag: `maintenance_${item.id}`,
+                            requireInteraction: statusInfo.status === 'urgent'
+                        });
+                        
+                        // Log contact notification (would be sent via backend)
+                        if (property.email || property.phone) {
+                            console.log('📧 Would send to:', {
+                                email: property.email,
+                                phone: property.phone,
+                                message: message
+                            });
+                            
+                            // Show in-app indicator that notification would be sent
+                            localStorage.setItem(`email_notification_${item.id}_${statusInfo.percentUsed}`, JSON.stringify({
+                                email: property.email,
+                                phone: property.phone,
+                                message: message,
+                                timestamp: new Date().toISOString()
+                            }));
+                        }
+                        
+                        // Mark as notified for this percentage level
+                        localStorage.setItem(notifiedKey, 'true');
+                    }
+                }
+
+                // Check inspection notifications
+                if (item.inspectionInterval && statusInfo.inspectionDaysRemaining !== null) {
+                    const inspectionNotifiedKey = `inspection_notified_${item.id}_${statusInfo.inspectionDaysRemaining}`;
+                    
+                    if (!localStorage.getItem(inspectionNotifiedKey)) {
+                        let shouldNotifyInspection = false;
+                        let inspectionMessage = '';
+
+                        if (statusInfo.inspectionStatus === 'overdue') {
+                            shouldNotifyInspection = true;
+                            inspectionMessage = `🔍 URGENT: ${item.name} at ${property.name} inspection is OVERDUE! Last inspection: ${new Date(item.lastInspection).toLocaleDateString()}`;
+                        } else if (statusInfo.inspectionStatus === 'due-soon') {
+                            shouldNotifyInspection = true;
+                            inspectionMessage = `🔍 REMINDER: ${item.name} at ${property.name} inspection due in ${statusInfo.inspectionDaysRemaining} days (${statusInfo.inspectionDue})`;
+                        }
+
+                        if (shouldNotifyInspection) {
+                            // Browser notification
+                            new Notification("🔍 Inspection Reminder", {
+                                body: inspectionMessage,
+                                icon: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>🔍</text></svg>",
+                                tag: `inspection_${item.id}`,
+                                requireInteraction: statusInfo.inspectionStatus === 'overdue'
+                            });
+
+                            // Log contact notification
+                            if (property.email || property.phone) {
+                                console.log('📧 Would send inspection reminder to:', {
+                                    email: property.email,
+                                    phone: property.phone,
+                                    message: inspectionMessage
+                                });
+                            }
+
+                            // Mark as notified for this inspection status
+                            localStorage.setItem(inspectionNotifiedKey, 'true');
+                        }
+                    }
+                }
+            });
+        }
+
+        function setLifespan(years, months = 0) {
+            document.getElementById('lifespanYears').value = years;
+            document.getElementById('lifespanMonths').value = months;
+        }
+
+        function calculateStatus(lastReplaced, lifespan, inspectionInterval = null, lastInspection = null) {
+            const lastDate = new Date(lastReplaced);
+            const today = new Date();
+            const diffTime = today - lastDate;
+            const diffYears = diffTime / (1000 * 60 * 60 * 24 * 365.25);
+            const percentUsed = (diffYears / lifespan) * 100;
+            
+            const daysUsed = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+            const totalDays = Math.floor(lifespan * 365.25);
+            const daysRemaining = totalDays - daysUsed;
+            
+            const nextReplaceDate = new Date(lastDate);
+            nextReplaceDate.setFullYear(lastDate.getFullYear() + Math.floor(lifespan));
+            nextReplaceDate.setMonth(lastDate.getMonth() + Math.round((lifespan % 1) * 12));
+
+            let status = 'good';
+            let statusText = 'Good Condition';
+            if (percentUsed >= 90) {
+                status = 'urgent';
+                statusText = 'Replace Now';
+            } else if (percentUsed >= 75) {
+                status = 'warning';
+                statusText = 'Replace Soon';
+            }
+
+            // Check inspection status
+            let inspectionStatus = null;
+            let inspectionDue = null;
+            let inspectionDaysRemaining = null;
+
+            if (inspectionInterval && lastInspection) {
+                const inspectionDate = new Date(lastInspection);
+                const inspectionDiff = today - inspectionDate;
+                const inspectionDaysUsed = Math.floor(inspectionDiff / (1000 * 60 * 60 * 24));
+                const totalInspectionDays = Math.floor(inspectionInterval * 365.25);
+                inspectionDaysRemaining = totalInspectionDays - inspectionDaysUsed;
+
+                const nextInspectionDate = new Date(inspectionDate);
+                nextInspectionDate.setFullYear(inspectionDate.getFullYear() + Math.floor(inspectionInterval));
+                nextInspectionDate.setMonth(inspectionDate.getMonth() + Math.round((inspectionInterval % 1) * 12));
+                inspectionDue = nextInspectionDate.toLocaleDateString();
+
+                if (inspectionDaysRemaining <= 0) {
+                    inspectionStatus = 'overdue';
+                    if (status === 'good') {
+                        status = 'urgent';
+                        statusText = 'Inspection Overdue';
+                    }
+                } else if (inspectionDaysRemaining <= 30) {
+                    inspectionStatus = 'due-soon';
+                    if (status === 'good') {
+                        status = 'warning';
+                        statusText = 'Inspection Due Soon';
+                    }
+                } else {
+                    inspectionStatus = 'ok';
+                }
+            }
+
+            return {
+                status,
+                statusText,
+                percentUsed: Math.round(percentUsed),
+                daysRemaining,
+                nextReplaceDate: nextReplaceDate.toLocaleDateString(),
+                yearsUsed: diffYears.toFixed(1),
+                inspectionStatus,
+                inspectionDue,
+                inspectionDaysRemaining
+            };
+        }
+
+        function saveItems() {
+            // Save to global items list with property ID
+            const allItems = JSON.parse(localStorage.getItem('maintenanceItems')) || [];
+            const otherPropertyItems = allItems.filter(item => item.propertyId !== currentPropertyId);
+            const currentPropertyItems = items.map(item => ({
+                ...item,
+                propertyId: currentPropertyId
+            }));
+            
+            localStorage.setItem('maintenanceItems', JSON.stringify([...otherPropertyItems, ...currentPropertyItems]));
+            renderItems();
+            updateStats();
+            checkForNotifications(); // Check immediately after adding/updating items
+        }
+
+        function addItem(e) {
+            e.preventDefault();
+            
+            if (!currentPropertyId) {
+                alert('Please select a property first');
+                return;
+            }
+
+            // Convert years and months to decimal years
+            const years = parseInt(document.getElementById('lifespanYears').value) || 0;
+            const months = parseInt(document.getElementById('lifespanMonths').value) || 0;
+            const totalLifespan = years + (months / 12);
+
+            if (totalLifespan <= 0) {
+                alert('Please enter a valid lifespan (at least 1 month)');
+                return;
+            }
+
+            // Get inspection interval
+            const inspYears = parseInt(document.getElementById('inspectionYears').value) || 0;
+            const inspMonths = parseInt(document.getElementById('inspectionMonths').value) || 0;
+            const inspectionInterval = inspYears + (inspMonths / 12);
+
+            const item = {
+                id: Date.now(),
+                name: document.getElementById('itemName').value,
+                category: document.getElementById('category').value,
+                lastReplaced: document.getElementById('lastReplaced').value,
+                lifespan: totalLifespan,
+                propertyId: currentPropertyId,
+                notes: document.getElementById('itemNotes').value.trim() || '',
+                inspectionInterval: inspectionInterval > 0 ? inspectionInterval : null,
+                lastInspection: inspectionInterval > 0 ? document.getElementById('lastReplaced').value : null
+            };
+
+            // Save notification preferences
+            notificationSettings.at90 = document.getElementById('notifyAt90').checked;
+            notificationSettings.at75 = document.getElementById('notifyAt75').checked;
+            notificationSettings.at50 = document.getElementById('notifyAt50').checked;
+            localStorage.setItem('notificationSettings', JSON.stringify(notificationSettings));
+
+            items.push(item);
+            saveItems();
+            
+            document.getElementById('addItemForm').reset();
+            
+            // Restore notification checkbox states
+            document.getElementById('notifyAt90').checked = notificationSettings.at90;
+            document.getElementById('notifyAt75').checked = notificationSettings.at75;
+            document.getElementById('notifyAt50').checked = notificationSettings.at50;
+        }
+
+        function deleteItem(id) {
+            if (confirm('Are you sure you want to delete this item?')) {
+                items = items.filter(item => item.id !== id);
+                
+                // Clear notification flags for this item
+                const keys = Object.keys(localStorage);
+                keys.forEach(key => {
+                    if (key.startsWith(`notified_${id}_`) || key.startsWith(`email_notification_${id}_`)) {
+                        localStorage.removeItem(key);
+                    }
+                });
+                
+                saveItems();
+            }
+        }
+
+        function filterItems(filter) {
+            currentFilter = filter;
+            
+            document.querySelectorAll('.filter-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            renderItems();
+        }
+
+        function renderItems() {
+            const container = document.getElementById('itemsList');
+            
+            // Load items for current property
+            const allItems = JSON.parse(localStorage.getItem('maintenanceItems')) || [];
+            items = allItems.filter(item => item.propertyId === currentPropertyId);
+            
+            let filteredItems = items;
+            if (currentFilter !== 'all') {
+                filteredItems = items.filter(item => {
+                    const statusInfo = calculateStatus(item.lastReplaced, item.lifespan);
+                    return statusInfo.status === currentFilter;
+                });
+            }
+
+            // Sort by urgency (urgent first, then warning, then good)
+            filteredItems.sort((a, b) => {
+                const statusA = calculateStatus(a.lastReplaced, a.lifespan);
+                const statusB = calculateStatus(b.lastReplaced, b.lifespan);
+                const order = { urgent: 0, warning: 1, good: 2 };
+                return order[statusA.status] - order[statusB.status];
+            });
+
+            if (filteredItems.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📭</div>
+                        <p>${currentFilter === 'all' ? 'No items added yet' : 'No items in this category'}</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = filteredItems.map(item => {
+                const statusInfo = calculateStatus(
+                    item.lastReplaced, 
+                    item.lifespan, 
+                    item.inspectionInterval, 
+                    item.lastInspection
+                );
+                
+                // Format lifespan display
+                const lifespanYears = Math.floor(item.lifespan);
+                const lifespanMonths = Math.round((item.lifespan % 1) * 12);
+                let lifespanText = '';
+                if (lifespanYears > 0) lifespanText += `${lifespanYears} year${lifespanYears !== 1 ? 's' : ''}`;
+                if (lifespanMonths > 0) {
+                    if (lifespanText) lifespanText += ' ';
+                    lifespanText += `${lifespanMonths} month${lifespanMonths !== 1 ? 's' : ''}`;
+                }
+
+                // Format inspection interval if exists
+                let inspectionText = '';
+                if (item.inspectionInterval) {
+                    const inspYears = Math.floor(item.inspectionInterval);
+                    const inspMonths = Math.round((item.inspectionInterval % 1) * 12);
+                    if (inspYears > 0) inspectionText += `${inspYears} year${inspYears !== 1 ? 's' : ''}`;
+                    if (inspMonths > 0) {
+                        if (inspectionText) inspectionText += ' ';
+                        inspectionText += `${inspMonths} month${inspMonths !== 1 ? 's' : ''}`;
+                    }
+                }
+                
+                return `
+                    <div class="item-card ${statusInfo.status}">
+                        <div class="item-header">
+                            <div>
+                                <div class="item-name">${item.name}</div>
+                                <div class="item-category">${item.category}</div>
+                                ${item.notes ? `<div style="font-size: 12px; color: #666; margin-top: 3px;">📝 ${item.notes}</div>` : ''}
+                            </div>
+                            <div>
+                                <button class="btn-small btn-edit" onclick="editItem(${item.id})" style="margin-right: 5px;">Edit</button>
+                                <button class="delete-btn" onclick="deleteItem(${item.id})">Delete</button>
+                            </div>
+                        </div>
+                        <div class="item-details">
+                            📅 Installed: ${new Date(item.lastReplaced).toLocaleDateString()}<br>
+                            ⏱️ Used: ${statusInfo.yearsUsed} of ${lifespanText} (${statusInfo.percentUsed}%)<br>
+                            🔄 Next replacement: ${statusInfo.nextReplaceDate}<br>
+                            ⏳ ${statusInfo.daysRemaining > 0 ? statusInfo.daysRemaining + ' days remaining' : 'Overdue'}
+                            ${inspectionText && statusInfo.inspectionDue ? `<br>🔍 Next inspection: ${statusInfo.inspectionDue} (${statusInfo.inspectionDaysRemaining > 0 ? statusInfo.inspectionDaysRemaining + ' days' : 'OVERDUE'})` : ''}
+                        </div>
+                        <div style="margin-top: 10px;">
+                            <span class="status-badge status-${statusInfo.status}">${statusInfo.statusText}</span>
+                            ${item.inspectionInterval ? `<button onclick="markInspectionComplete(${item.id})" class="btn-small" style="background: #4caf50; color: white; margin-left: 10px; padding: 6px 12px; border: none; border-radius: 6px; cursor: pointer; font-size: 12px;">✓ Mark Inspected</button>` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateStats() {
+            document.getElementById('totalItems').textContent = items.length;
+            
+            const urgentCount = items.filter(item => {
+                const statusInfo = calculateStatus(item.lastReplaced, item.lifespan);
+                return statusInfo.status === 'urgent' || statusInfo.status === 'warning';
+            }).length;
+            
+            document.getElementById('urgentItems').textContent = urgentCount;
+        }
+
+        // Set today's date as default for last replaced
+        document.getElementById('lastReplaced').valueAsDate = new Date();
+
+        // Restore notification settings to checkboxes
+        document.getElementById('notifyAt90').checked = notificationSettings.at90;
+        document.getElementById('notifyAt75').checked = notificationSettings.at75;
+        document.getElementById('notifyAt50').checked = notificationSettings.at50;
+
+        document.getElementById('addItemForm').addEventListener('submit', addItem);
+
+        // ============================================
+        // QUICK ADD FUNCTIONS
+        // ============================================
+
+        let selectedQuickAddItems = [];
+
+        function openQuickAdd() {
+            if (!currentPropertyId) {
+                alert('Please select a property first');
+                return;
+            }
+            
+            selectedQuickAddItems = [];
+            renderQuickAddItems();
+            updateSelectedSummary();
+            
+            // Set default dates to today
+            const today = new Date();
+            document.getElementById('quickAddInstallDate').valueAsDate = today;
+            document.getElementById('customItemDate').valueAsDate = today;
+            
+            document.getElementById('quickAddModal').style.display = 'block';
+        }
+
+        function closeQuickAdd() {
+            document.getElementById('quickAddModal').style.display = 'none';
+            selectedQuickAddItems = [];
+        }
+
+        function renderQuickAddItems(searchTerm = '') {
+            const container = document.getElementById('quickAddItemsContainer');
+            let html = '';
+
+            for (const [category, itemsList] of Object.entries(householdItemsDatabase)) {
+                const filteredItems = searchTerm 
+                    ? itemsList.filter(item => 
+                        item.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                        item.notes.toLowerCase().includes(searchTerm.toLowerCase())
+                      )
+                    : itemsList;
+
+                if (filteredItems.length > 0) {
+                    html += `
+                        <div class="item-category-section">
+                            <div class="category-title">${category}</div>
+                            <div class="quick-add-grid">
+                    `;
+
+                    filteredItems.forEach(item => {
+                        const isSelected = selectedQuickAddItems.some(
+                            selected => selected.name === item.name && selected.category === category
+                        );
+                        
+                        html += `
+                            <div class="quick-add-item ${isSelected ? 'selected' : ''}" 
+                                 onclick="toggleQuickAddItem('${category}', '${item.name.replace(/'/g, "\\'")}', ${item.lifespan}, '${item.notes.replace(/'/g, "\\'")}')">
+                                <div class="item-title">${item.name}</div>
+                                <div class="item-lifespan">⏱️ ${formatLifespan(item.lifespan)}</div>
+                                <div class="item-notes">${item.notes}</div>
+                            </div>
+                        `;
+                    });
+
+                    html += `
+                            </div>
+                        </div>
+                    `;
+                }
+            }
+
+            container.innerHTML = html || '<p style="text-align: center; color: #999;">No items found</p>';
+        }
+
+        function formatLifespan(years) {
+            if (years < 1) {
+                const months = Math.round(years * 12);
+                return `${months} month${months !== 1 ? 's' : ''}`;
+            }
+            return `${years} year${years !== 1 ? 's' : ''}`;
+        }
+
+        function toggleQuickAddItem(category, name, lifespan, notes) {
+            const index = selectedQuickAddItems.findIndex(
+                item => item.name === name && item.category === category
+            );
+
+            if (index > -1) {
+                selectedQuickAddItems.splice(index, 1);
+            } else {
+                selectedQuickAddItems.push({ category, name, lifespan, notes });
+            }
+
+            renderQuickAddItems(document.getElementById('itemSearch').value);
+            updateSelectedSummary();
+        }
+
+        function updateSelectedSummary() {
+            const summaryDiv = document.getElementById('selectedItemsSummary');
+            const countSpan = document.getElementById('selectedCount');
+            const listDiv = document.getElementById('selectedItemsList');
+
+            countSpan.textContent = selectedQuickAddItems.length;
+
+            if (selectedQuickAddItems.length > 0) {
+                summaryDiv.style.display = 'block';
+                listDiv.innerHTML = selectedQuickAddItems
+                    .map(item => `<span style="display: inline-block; background: #667eea; color: white; padding: 5px 10px; border-radius: 15px; margin: 3px; font-size: 12px;">${item.name} (${formatLifespan(item.lifespan)})</span>`)
+                    .join('');
+            } else {
+                summaryDiv.style.display = 'none';
+            }
+        }
+
+        function filterQuickAddItems() {
+            const searchTerm = document.getElementById('itemSearch').value;
+            renderQuickAddItems(searchTerm);
+        }
+
+        function addCustomItemToSelection() {
+            const name = document.getElementById('customItemName').value.trim();
+            const category = document.getElementById('customItemCategory').value;
+            const lifespan = parseFloat(document.getElementById('customItemLifespan').value);
+            const installDate = document.getElementById('customItemDate').value;
+
+            if (!name || !category || !lifespan || !installDate) {
+                alert('Please fill in all fields for the custom item');
+                return;
+            }
+
+            selectedQuickAddItems.push({
+                category: category,
+                name: name,
+                lifespan: lifespan,
+                notes: 'Custom item',
+                customDate: installDate
+            });
+
+            document.getElementById('customItemName').value = '';
+            document.getElementById('customItemCategory').value = '';
+            document.getElementById('customItemLifespan').value = '';
+            document.getElementById('customItemDate').valueAsDate = new Date();
+
+            updateSelectedSummary();
+        }
+
+        function addSelectedItems() {
+            if (selectedQuickAddItems.length === 0) {
+                alert('Please select at least one item');
+                return;
+            }
+
+            // Get the installation date from the quick add date field
+            const quickAddDate = document.getElementById('quickAddInstallDate').value;
+            const defaultDate = new Date().toISOString().split('T')[0];
+            let addedCount = 0;
+
+            selectedQuickAddItems.forEach((selectedItem, index) => {
+                const item = {
+                    id: Date.now() + index, // Ensure unique IDs
+                    name: selectedItem.name,
+                    category: selectedItem.category,
+                    // Use custom date if specified, otherwise use quick add date, otherwise default to today
+                    lastReplaced: selectedItem.customDate || quickAddDate || defaultDate,
+                    lifespan: selectedItem.lifespan,
+                    propertyId: currentPropertyId,
+                    notes: selectedItem.notes
+                };
+                items.push(item);
+                addedCount++;
+            });
+
+            saveItems();
+            closeQuickAdd();
+            
+            alert(`✅ Added ${addedCount} item${addedCount !== 1 ? 's' : ''} to your property!`);
+        }
+
+        // ============================================
+        // REPORT GENERATION FUNCTIONS
+        // ============================================
+
+        function generateReport() {
+            if (!currentPropertyId) {
+                alert('Please select a property first');
+                return;
+            }
+
+            const property = properties.find(p => p.id === currentPropertyId);
+            const allItems = JSON.parse(localStorage.getItem('maintenanceItems')) || [];
+            const propertyItems = allItems.filter(item => item.propertyId === currentPropertyId);
+
+            if (propertyItems.length === 0) {
+                alert('No items to report. Add some items first!');
+                return;
+            }
+
+            // Calculate statistics
+            const stats = calculateReportStats(propertyItems);
+
+            // Generate HTML report
+            let html = `
+                <div class="report-section">
+                    <div class="report-header">
+                        <h1 style="margin: 0;">🏠 ${property.name} - Maintenance Report</h1>
+                        <p style="margin: 10px 0 0 0; opacity: 0.9;">Generated on ${new Date().toLocaleDateString()}</p>
+                        ${property.address ? `<p style="margin: 5px 0 0 0; opacity: 0.9;">${property.address}</p>` : ''}
+                    </div>
+
+                    <div class="report-stats">
+                        <div class="report-stat-card">
+                            <div class="report-stat-number">${stats.total}</div>
+                            <div class="report-stat-label">Total Items</div>
+                        </div>
+                        <div class="report-stat-card">
+                            <div class="report-stat-number" style="color: #f44336;">${stats.urgent}</div>
+                            <div class="report-stat-label">Urgent</div>
+                        </div>
+                        <div class="report-stat-card">
+                            <div class="report-stat-number" style="color: #ff9800;">${stats.warning}</div>
+                            <div class="report-stat-label">Warning</div>
+                        </div>
+                        <div class="report-stat-card">
+                            <div class="report-stat-number" style="color: #4caf50;">${stats.good}</div>
+                            <div class="report-stat-label">Good</div>
+                        </div>
+                    </div>
+
+                    <h3 style="margin-top: 30px; color: #333;">📋 Detailed Item List</h3>
+                    <table class="report-table">
+                        <thead>
+                            <tr>
+                                <th>Item</th>
+                                <th>Category</th>
+                                <th>Installed</th>
+                                <th>Lifespan</th>
+                                <th>% Used</th>
+                                <th>Days Left</th>
+                                <th>Next Replace</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+
+            // Sort items by urgency
+            propertyItems.sort((a, b) => {
+                const statusA = calculateStatus(a.lastReplaced, a.lifespan);
+                const statusB = calculateStatus(b.lastReplaced, b.lifespan);
+                return statusB.percentUsed - statusA.percentUsed;
+            });
+
+            propertyItems.forEach(item => {
+                const statusInfo = calculateStatus(item.lastReplaced, item.lifespan);
+                const statusColor = statusInfo.status === 'urgent' ? '#f44336' : 
+                                   statusInfo.status === 'warning' ? '#ff9800' : '#4caf50';
+
+                html += `
+                    <tr>
+                        <td><strong>${item.name}</strong></td>
+                        <td>${item.category}</td>
+                        <td>${new Date(item.lastReplaced).toLocaleDateString()}</td>
+                        <td>${item.lifespan} years</td>
+                        <td><strong>${statusInfo.percentUsed}%</strong></td>
+                        <td>${statusInfo.daysRemaining > 0 ? statusInfo.daysRemaining : 'Overdue'}</td>
+                        <td>${statusInfo.nextReplaceDate}</td>
+                        <td style="color: ${statusColor}; font-weight: 600;">${statusInfo.statusText}</td>
+                    </tr>
+                `;
+            });
+
+            html += `
+                        </tbody>
+                    </table>
+
+                    <h3 style="margin-top: 30px; color: #333;">📊 Items by Category</h3>
+            `;
+
+            // Group by category
+            const byCategory = {};
+            propertyItems.forEach(item => {
+                if (!byCategory[item.category]) {
+                    byCategory[item.category] = [];
+                }
+                byCategory[item.category].push(item);
+            });
+
+            for (const [category, categoryItems] of Object.entries(byCategory)) {
+                html += `
+                    <div style="margin: 20px 0; padding: 15px; background: #f8f9ff; border-radius: 10px;">
+                        <h4 style="margin: 0 0 10px 0; color: #667eea;">${category} (${categoryItems.length} items)</h4>
+                        <ul style="margin: 0; padding-left: 20px;">
+                `;
+
+                categoryItems.forEach(item => {
+                    const statusInfo = calculateStatus(item.lastReplaced, item.lifespan);
+                    html += `<li>${item.name} - ${statusInfo.statusText} (${statusInfo.percentUsed}% used)</li>`;
+                });
+
+                html += `
+                        </ul>
+                    </div>
+                `;
+            }
+
+            html += `
+                    <div style="margin-top: 30px; padding: 15px; background: #fff3cd; border-radius: 10px; border: 1px solid #ffc107;">
+                        <h4 style="margin: 0 0 10px 0;">💡 Recommendations</h4>
+                        <ul style="margin: 0; padding-left: 20px;">
+            `;
+
+            if (stats.urgent > 0) {
+                html += `<li><strong>URGENT:</strong> ${stats.urgent} item${stats.urgent !== 1 ? 's' : ''} need${stats.urgent === 1 ? 's' : ''} immediate attention</li>`;
+            }
+            if (stats.warning > 0) {
+                html += `<li>${stats.warning} item${stats.warning !== 1 ? 's' : ''} should be replaced within the next 6 months</li>`;
+            }
+            if (stats.good > 0) {
+                html += `<li>${stats.good} item${stats.good !== 1 ? 's are' : ' is'} in good condition</li>`;
+            }
+
+            html += `
+                        </ul>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('reportContent').innerHTML = html;
+            document.getElementById('reportModal').style.display = 'block';
+        }
+
+        function calculateReportStats(items) {
+            const stats = { total: items.length, urgent: 0, warning: 0, good: 0 };
+
+            items.forEach(item => {
+                const statusInfo = calculateStatus(item.lastReplaced, item.lifespan);
+                if (statusInfo.status === 'urgent') stats.urgent++;
+                else if (statusInfo.status === 'warning') stats.warning++;
+                else stats.good++;
+            });
+
+            return stats;
+        }
+
+        function closeReport() {
+            document.getElementById('reportModal').style.display = 'none';
+        }
+
+        function exportReportCSV() {
+            const property = properties.find(p => p.id === currentPropertyId);
+            const allItems = JSON.parse(localStorage.getItem('maintenanceItems')) || [];
+            const propertyItems = allItems.filter(item => item.propertyId === currentPropertyId);
+
+            if (propertyItems.length === 0) {
+                alert('No items to export');
+                return;
+            }
+
+            // CSV Header
+            let csv = 'Item,Category,Installed Date,Lifespan (Years),Percent Used,Days Remaining,Next Replacement,Status\n';
+
+            // CSV Rows
+            propertyItems.forEach(item => {
+                const statusInfo = calculateStatus(item.lastReplaced, item.lifespan);
+                csv += `"${item.name}","${item.category}","${new Date(item.lastReplaced).toLocaleDateString()}",${item.lifespan},${statusInfo.percentUsed},${statusInfo.daysRemaining},"${statusInfo.nextReplaceDate}","${statusInfo.statusText}"\n`;
+            });
+
+            // Download
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${property.name.replace(/\s+/g, '_')}_Maintenance_Report_${new Date().toISOString().split('T')[0]}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+
+            alert('✅ Report exported successfully!');
+        }
+
+        // ============================================
+        // INSPECTION TRACKING
+        // ============================================
+
+        function markInspectionComplete(id) {
+            const itemIndex = items.findIndex(i => i.id === id);
+            if (itemIndex === -1) {
+                alert('Item not found');
+                return;
+            }
+
+            const today = new Date().toISOString().split('T')[0];
+            items[itemIndex].lastInspection = today;
+
+            // Clear previous inspection notifications
+            const keys = Object.keys(localStorage);
+            keys.forEach(key => {
+                if (key.startsWith(`inspection_notified_${id}_`)) {
+                    localStorage.removeItem(key);
+                }
+            });
+
+            saveItems();
+            alert(`✅ Inspection marked as complete for ${items[itemIndex].name}!\nNext inspection due: ${calculateNextInspectionDate(today, items[itemIndex].inspectionInterval)}`);
+        }
+
+        function calculateNextInspectionDate(lastInspection, interval) {
+            const date = new Date(lastInspection);
+            date.setFullYear(date.getFullYear() + Math.floor(interval));
+            date.setMonth(date.getMonth() + Math.round((interval % 1) * 12));
+            return date.toLocaleDateString();
+        }
+
+        // ============================================
+        // EDIT ITEM FUNCTIONS
+        // ============================================
+
+        function editItem(id) {
+            const item = items.find(i => i.id === id);
+            if (!item) {
+                alert('Item not found');
+                return;
+            }
+
+            // Populate form
+            document.getElementById('editItemName').value = item.name;
+            document.getElementById('editCategory').value = item.category;
+            document.getElementById('editLastReplaced').value = item.lastReplaced;
+            
+            // Convert decimal lifespan to years and months
+            const years = Math.floor(item.lifespan);
+            const months = Math.round((item.lifespan % 1) * 12);
+            document.getElementById('editLifespanYears').value = years || '';
+            document.getElementById('editLifespanMonths').value = months || '';
+
+            // Populate inspection fields if they exist
+            if (item.inspectionInterval) {
+                const inspYears = Math.floor(item.inspectionInterval);
+                const inspMonths = Math.round((item.inspectionInterval % 1) * 12);
+                document.getElementById('editInspectionYears').value = inspYears || '';
+                document.getElementById('editInspectionMonths').value = inspMonths || '';
+            } else {
+                document.getElementById('editInspectionYears').value = '';
+                document.getElementById('editInspectionMonths').value = '';
+            }
+
+            document.getElementById('editLastInspection').value = item.lastInspection || '';
+            document.getElementById('editItemNotes').value = item.notes || '';
+            document.getElementById('editItemId').value = item.id;
+
+            // Show modal
+            document.getElementById('editItemModal').style.display = 'block';
+        }
+
+        function closeEditItem() {
+            document.getElementById('editItemModal').style.display = 'none';
+            document.getElementById('editItemForm').reset();
+        }
+
+        function setEditLifespan(years, months = 0) {
+            document.getElementById('editLifespanYears').value = years;
+            document.getElementById('editLifespanMonths').value = months;
+        }
+
+        function saveEditedItem(e) {
+            e.preventDefault();
+
+            const id = parseInt(document.getElementById('editItemId').value);
+            const itemIndex = items.findIndex(i => i.id === id);
+
+            if (itemIndex === -1) {
+                alert('Item not found');
+                return;
+            }
+
+            // Convert years and months to decimal
+            const years = parseInt(document.getElementById('editLifespanYears').value) || 0;
+            const months = parseInt(document.getElementById('editLifespanMonths').value) || 0;
+            const totalLifespan = years + (months / 12);
+
+            if (totalLifespan <= 0) {
+                alert('Please enter a valid lifespan (at least 1 month)');
+                return;
+            }
+
+            // Get inspection interval
+            const inspYears = parseInt(document.getElementById('editInspectionYears').value) || 0;
+            const inspMonths = parseInt(document.getElementById('editInspectionMonths').value) || 0;
+            const inspectionInterval = inspYears + (inspMonths / 12);
+
+            // Update item
+            items[itemIndex].name = document.getElementById('editItemName').value;
+            items[itemIndex].category = document.getElementById('editCategory').value;
+            items[itemIndex].lastReplaced = document.getElementById('editLastReplaced').value;
+            items[itemIndex].lifespan = totalLifespan;
+            items[itemIndex].notes = document.getElementById('editItemNotes').value.trim() || '';
+            items[itemIndex].inspectionInterval = inspectionInterval > 0 ? inspectionInterval : null;
+            items[itemIndex].lastInspection = document.getElementById('editLastInspection').value || null;
+
+            // Save and refresh
+            saveItems();
+            closeEditItem();
+
+            alert('✅ Item updated successfully!');
+        }
+
+        // Initial render
+        renderItems();
+        updateStats();
+    </script>
+</body>
+</html>
